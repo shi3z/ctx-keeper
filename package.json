@@ -1,0 +1,10 @@
+{
+  "name": "ctx-keeper",
+  "version": "0.1.0",
+  "description": "Measure, note, recover, compact and rotate the conversation of AI coding agents (housho-code, Claude Code, agy) in tmux - the same way for all of them.",
+  "type": "module",
+  "bin": { "ctx-keeper": "src/cli.mjs" },
+  "scripts": { "test": "node --test test/" },
+  "engines": { "node": ">=18" },
+  "private": true
+}
