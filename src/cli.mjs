@@ -167,6 +167,7 @@ const main = {
     console.log(t("rotated", a.name, a.kind, memo, r.session));
   },
   async recover() {
+    const opt = (n) => { const i = rest.indexOf(n); return i >= 0 ? (rest[i + 1] ?? "") : ""; };   // --query "text" / --memory-budget N: handed to the recover hook as CTX_KEEPER_QUERY / CTX_KEEPER_MEMORY_BUDGET (ctx-keeper itself does not interpret them)
     const id = myId(), me = agents().find((a) => a.id === id), out = [];
     out.push(t("recMe", id, me ? ` (${me.kind} / ${me.cwd})` : ""));
     const nf = path.join(HD, `${id ? safe(id) : "?"}.notes.md`);
@@ -176,7 +177,7 @@ const main = {
     const cwd = me?.cwd ?? process.cwd();
     for (const f of (E.CTX_KEEPER_DOCS || "ROLE.md,CLAUDE.md,AGENTS.md,README.md").split(",")) { const p = path.join(cwd, f); if (fs.existsSync(p)) out.push("", t("recDoc", p), fs.readFileSync(p, "utf8").slice(0, f === "ROLE.md" ? 3000 : 800)); }
     // Extension point: anything a project wants shown after a reset (recent mail, tickets, ...). Its stdout is appended.
-    if (E.CTX_KEEPER_RECOVER_HOOK) { try { out.push("", execFileSync("/bin/sh", ["-c", E.CTX_KEEPER_RECOVER_HOOK], { encoding: "utf8", env: { ...E, CTX_KEEPER_ID: id ?? "" }, timeout: 30000 }).trim()); } catch (e) { out.push("", `(recover hook failed: ${e.message.split("\n")[0]})`); } }
+    if (E.CTX_KEEPER_RECOVER_HOOK) { try { out.push("", execFileSync("/bin/sh", ["-c", E.CTX_KEEPER_RECOVER_HOOK], { encoding: "utf8", env: { ...E, CTX_KEEPER_ID: id ?? "", CTX_KEEPER_QUERY: opt("--query"), CTX_KEEPER_MEMORY_BUDGET: opt("--memory-budget") }, timeout: 30000 }).trim()); } catch (e) { out.push("", `(recover hook failed: ${e.message.split("\n")[0]})`); } }
     console.log(out.join("\n"));
   },
 };
